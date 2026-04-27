@@ -41,8 +41,8 @@ public:
             {
                 node->left = Node();
             }
-        }else
-        if (choice == 2)
+        }
+        else if (choice == 2)
         {
             // flag = 2;
             if (node->right != NULL)
@@ -56,14 +56,14 @@ public:
         }
     }
 
-    Tree* create()
+    Tree *create()
     {
         Tree *root = Node();
         // cout<<root;
         int choice = -1;
         while (choice != 0)
-        {   
-            up :
+        {
+        up:
             cout << "Do you want to insert more ?\nEnter 1 to insert or 0 to stop\nEnter choice : ";
             cin >> choice;
             if (choice < 0 || choice > 1)
@@ -71,7 +71,8 @@ public:
                 cout << "Please enter valid choice\n";
                 goto up;
             }
-            if(choice==0){
+            if (choice == 0)
+            {
                 break;
             }
             insert(root);
@@ -99,6 +100,6 @@ int main()
     root = t.create();
     // cout<<root;
     t.display(root);
-    
+
     return 0;
 }

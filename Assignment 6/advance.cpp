@@ -1,112 +1,144 @@
 #include <iostream>
 using namespace std;
 
-class LinkedList
+class hashTable
 {
 public:
-    int data;
-    LinkedList *next;
-    LinkedList(int data, LinkedList *next)
+    int data = -1;
+    int chain = -1;
+    int probe = -1;
+
+    hashTable()
+    {
+        data = -1;
+        chain = -1;
+        probe = -1;
+    }
+    hashTable(int data, int probe, int chain)
     {
         this->data = data;
-        this->next = next;
+        this->probe = probe;
+        this->chain = chain;
     }
-};
+} h[10];
+int keys = 0;
 
-int hashFunction(int key, int m)
+int hashKey(int key)
 {
-    return key % m;
+    return (key % 10);
 }
-
-void display(LinkedList *hashTable[], int m)
-{
-    cout << "Hash Table : \n";
-    cout << "Index\tKey\n";
-    LinkedList *temp = NULL;
-    for (int i = 0; i < m; i++)
+void insert(int key)
+{   
+    if (keys == 10)
     {
-        cout << i;
-        cout << "\t";
-        temp = hashTable[i];
-        while (temp != NULL)
-        {
-            cout << "-> " << temp->data;
-            temp = temp->next;
+        cout << "\nHash Table is full\n\n";
+        return;
+    }
+    keys++;
+    int probe = 1;
+    int idx = hashKey(key);
+    if (h[idx].data == -1)
+    {
+        h[idx].data = key;
+        h[idx].probe = probe;
+    }
+    else
+    {
+        while (h[idx].chain != -1)
+        {   probe++;
+            idx = h[idx].chain;
         }
-        cout << "\n";
+        // probe++;
+        int loc = idx;//loc++; loc=(loc+1)/10;  loc=loc+j*j;
+        for (int j = 1; j < 10; j++)
+        {
+            probe++;
+            loc = (j + idx) % 10;
+            if (h[loc].data == -1)
+            {
+                h[loc].data = key;
+                h[loc].probe = probe;
+                break;
+            }
+        }
+        h[idx].chain = loc;
     }
 }
 
-void search(LinkedList *hashTable[], int m)
+
+void create()
 {
-    int k;
-    cout << "Enter the key that you want to search : ";
-    cin >> k;
-    int index = hashFunction(k, m);
-    LinkedList *temp = hashTable[index];
-    bool flag = false;
-    while (temp != NULL)
+    int n;
+up:
+    cout << "Enter the number of keys do you want to insert : ";
+    cin >> n;
+    if (n > 10)
     {
-        if (temp->data == k)
-        {
-            cout << "Key present at location " << index << endl;
+        cout << "You can't enter more than 10 keys\n";
+        goto up;
+    }
+    int arr[n];
+    cout << "Enter the keys : \n";
+    for (int i = 0; i < n; i++)
+    {
+        cin >> arr[i];
+    }
+    for (int i = 0; i < 10; i++)
+    {
+        h[i] = hashTable(-1, -1, -1);
+    }
+    for (int i = 0; i < n; i++)
+    {
+        insert(arr[i]);
+    }
+}
+
+void display()
+{
+    cout << "\n\n\t********* Hash Table *********\n\n";
+    cout << "\tIndex\tKey\tProbe\tChain\n";
+    for (int i = 0; i < 10; i++)
+    {
+        cout << "\t" << i << "\t" << h[i].data << "\t" << h[i].probe << "\t" << h[i].chain << endl;
+    }
+    cout << "\n";
+}
+
+
+void search(){
+    int key;
+    cout<<"Enter the key that you want to search : ";
+    cin>>key;
+    int loc = hashKey(key);
+    bool flag = false;
+    do{
+        if(h[loc].data == key){
+            cout<<"key is present at location : "<<loc<<endl;
             flag = true;
             break;
         }
-        temp = temp->next;
-    }
-    if (flag == false)
-    {
-        cout << "Not found\n";
+        if(h[loc].chain == -1){
+            break;
+        }
+        loc = h[loc].chain;
+    }while(h[loc].data != -1);
+    if(!flag){
+        cout<<"\nKey is not present in HashTable\n";
     }
 }
 
-void create(int n, int m, LinkedList **hashTable)
-{
-    int keys[n];
-    cout << "Enter keys : \n";
-    for (int i = 0; i < n; i++)
-    {
-        cin >> keys[i];
-    }
-
-    // LinkedList *hashTable[m];
-    for (int i = 0; i < m; i++)
-    {
-        hashTable[i] = new LinkedList(-1, NULL);
-    }
-    LinkedList *temp = NULL;
-    for (int i = 0; i < n; i++)
-    {
-        int index = hashFunction(keys[i], m);
-        if (hashTable[index]->data != -1)
-        {
-            temp = hashTable[index];
-            while (temp->next != NULL)
-            {
-                temp = temp->next;
-            }
-            temp->next = new LinkedList(keys[i], NULL);
-        }
-        else
-        {
-            hashTable[index]->data = keys[i];
-        }
-    }
-}
 int main()
 {
 
-    int n, m;
     int choice = -1;
     bool flag = false;
-    LinkedList **hashTable;
-    while (choice != 4)
+
+    while (choice != 5)
     {
     up:
-        cout << "Operations : \n1. Create hash table\n2. Display hash table\n3. Search Key\n4. Exit\nEnter your choice : ";
+        cout << "Operations : \n1. Create hash table\n2. Display hash table\n3. Search Key\n4. Insert key\n5. Exit\nEnter your choice : ";
         cin >> choice;
-        if (choice < 1 || choice > 4)
+        if (choice < 1 || choice > 5)
         {
             cout << "Invalid choice\n";
             goto up;
@@ -114,18 +146,13 @@ int main()
         switch (choice)
         {
         case 1:
-            cout << "Enter the number of keys do you want to insert : ";
-            cin >> n;
-            cout << "Enter the size of the hash table : ";
-            cin >> m;
-            hashTable = new LinkedList *[m];
-            create(n, m, hashTable);
+            create();
             flag = true;
             break;
         case 2:
             if (flag)
             {
-                display(hashTable, m);
+                display();
             }
             else
             {
@@ -135,7 +162,20 @@ int main()
         case 3:
             if (flag)
             {
-                search(hashTable, m);
+                search();
+            }
+            else
+            {
+                cout << "\nNo hash table created yet !!" << endl;
+            }
+            break;
+        case 4 : 
+            if (flag)
+            {
+                int key;
+                cout<<"Enter the key : ";
+                cin>>key;
+                insert(key);
             }
             else
             {
